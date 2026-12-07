@@ -1,0 +1,21 @@
+:where(aidlc-code-editor, aidlc-diff-editor){display:block;min-width:0}
+.code-review-frame{min-width:0;display:flex;flex-direction:column;border:1px solid var(--theme-border,#dce0ee);border-radius:12px;overflow:hidden;background:var(--theme-surface,#fff);color:var(--theme-text,#212a45)}
+.code-review-path{display:flex;gap:10px;align-items:center;min-height:39px;padding:8px 11px;background:var(--theme-raised,#f5f5fc);font:11px/1.35 var(--mono,monospace);overflow-wrap:anywhere}
+.code-file-marker{padding:3px 5px;border-radius:4px;background:var(--theme-accent-soft,#eeebff);color:var(--theme-accent,#5142b2);font-weight:750}
+.code-review-toolbar,.code-review-modes,.code-review-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.code-review-toolbar{justify-content:space-between;gap:7px;padding:7px 9px;border-block:1px solid var(--theme-border,#dce0ee)}
+.code-review-button{border:1px solid var(--theme-border,#dce0ee);background:var(--theme-surface,#fff);color:var(--theme-text,#212a45);border-radius:6px;padding:6px 8px;min-height:30px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.25;cursor:pointer}
+.code-review-button[aria-pressed=true],.code-review-button:not(:disabled):hover{background:var(--theme-accent-soft,#eeebff);color:var(--theme-accent,#5142b2)}
+.code-review-button:disabled{opacity:.6;cursor:default}
+.code-review-counter{min-width:40px;text-align:center;font:12px/1.2 var(--mono,monospace);color:var(--theme-muted,#535f78)}
+.code-review-surface{position:relative;min-width:0;min-height:260px;height:440px;overflow:hidden;resize:vertical}
+.code-review-editor{height:100%;width:100%}
+.code-review-dialog{width:min(94vw,1560px);max-width:none;height:min(88vh,940px);max-height:none;padding:0;border:0;background:transparent;resize:both;overflow:hidden}
+.code-review-dialog::backdrop{background:#0c122bc4}
+.code-review-dialog .code-review-frame,.code-review-frame:fullscreen{height:100%;width:100%;border-radius:0}
+.code-review-dialog .code-review-frame{border-radius:13px}
+.code-review-dialog .code-review-surface,.code-review-frame:fullscreen .code-review-surface{height:auto;flex:1;resize:none}
+.code-edit-surface,.code-edit-fallback{width:100%;height:385px;border:1px solid var(--theme-border,#dce0ee);border-radius:8px;overflow:hidden}
+.code-edit-fallback{color:var(--theme-text,#212a45);background:var(--theme-surface,#fff);padding:12px;resize:vertical;font:13px/1.65 var(--mono,monospace)}
+
+.code-source-select[hidden]{display:none}

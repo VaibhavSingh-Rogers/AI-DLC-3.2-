@@ -1,0 +1,1 @@
+const fs=require('node:fs'),path=require('node:path');const root=path.resolve(__dirname,'..');const out=path.join(root,'dist/microfrontends');fs.mkdirSync(out,{recursive:true});fs.cpSync(path.join(root,'public/microfrontends'),out,{recursive:true});console.log(out);

@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --theme-canvas:#f7f8fc;
+  --theme-surface:#fff;
+  --theme-raised:#f4f5fc;
+  --theme-input:#fbfcff;
+  --theme-text:#252d49;
+  --theme-muted:#555f7a;
+  --theme-border:#dce0ee;
+  --theme-accent:#5142b2;
+  --theme-accent-soft:#eeebff;
+  --theme-good:#176746;
+  --theme-good-soft:#e7f8ef;
+  --theme-danger:#9b3144;
+  --theme-danger-soft:#fff0f2;
+  --theme-warn:#7a4b16;
+  --theme-warn-soft:#fff5e4;
+  --theme-focus:#6752df;
+}
+
+:root[data-ai-dlc-theme='dark'] {
+  color-scheme:dark;
+  --theme-canvas:#161d32;
+  --theme-surface:#222840;
+  --theme-raised:#2b3452;
+  --theme-input:#1a223a;
+  --theme-text:#eef1ff;
+  --theme-muted:#bac4e2;
+  --theme-border:#455072;
+  --theme-accent:#d0c1ff;
+  --theme-accent-soft:#383362;
+  --theme-good:#8be1b9;
+  --theme-good-soft:#193c37;
+  --theme-danger:#ffbdc8;
+  --theme-danger-soft:#482b3b;
+  --theme-warn:#ffdbab;
+  --theme-warn-soft:#463931;
+  --theme-focus:#b5a1ff;
+}

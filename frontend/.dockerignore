@@ -1,0 +1,12 @@
+node_modules
+.angular
+dist
+.monaco-install
+.env
+.env.*
+!.env.example
+*.log
+coverage
+public/vendor/monaco
+
+**/.env

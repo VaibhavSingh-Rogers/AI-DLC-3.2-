@@ -1,0 +1,46 @@
+{
+  "name": "java",
+  "display_name": "Java / Maven / Gradle",
+  "guidance": "Respect repository JDK, toolchain, build and test conventions.",
+  "codeql_language": "java-kotlin",
+  "detection": [
+    {
+      "files": [
+        "pom.xml"
+      ]
+    },
+    {
+      "files": [
+        "build.gradle"
+      ]
+    },
+    {
+      "files": [
+        "build.gradle.kts"
+      ]
+    }
+  ],
+  "commands": {
+    "pom.xml": [
+      [
+        "mvn",
+        "-B",
+        "verify"
+      ]
+    ],
+    "build.gradle": [
+      [
+        "gradle",
+        "build",
+        "--build-cache"
+      ]
+    ],
+    "build.gradle.kts": [
+      [
+        "gradle",
+        "build",
+        "--build-cache"
+      ]
+    ]
+  }
+}

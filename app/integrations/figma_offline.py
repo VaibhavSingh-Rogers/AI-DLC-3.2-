@@ -113,7 +113,7 @@ def import_snapshot(files):
             try: text=raw.decode('utf-8-sig')
             except UnicodeError: fail('Save CSS, SVG and JSON as UTF-8 text.')
             if ext=='.css':
-                if not text.strip() or '{' not in text or '}' not in text: fail('CSS export appears empty or invalid for '+name+'.')
+                if not text.strip() or not (('{' in text and '}' in text) or re.search(r'(?m)^\s*[-_a-zA-Z][-_a-zA-Z0-9]*\s*:\s*[^;\s{}][^;{}]*(?:;|$)',text)): fail('CSS export appears empty or invalid for '+name+'.')
                 # CSS is inert model reference, never injected into the UI or repository.
                 design['css_reference']=text.strip()
             elif ext=='.svg': design['svg_geometry']=svg_context(text)

@@ -96,7 +96,7 @@ export class WorkspaceHubComponent implements OnChanges {
     }
   }
 
-  get title(): string { return ({overview:'Command center',architecture:'Architecture studio',developer:'Developer workspace',qa:'Quality intelligence',knowledge:'Ask Rogers',workflows:'Workflow history',usage:'Copilot telemetry',settings:'Preferences & integrations'} as any)[this.module] || 'AI DLC'; }
+  get title(): string { return ({overview:'Command center',architecture:'Requirements studio',developer:'Developer workspace',qa:'Quality intelligence',knowledge:'Ask Rogers',workflows:'Workflow history',usage:'Copilot telemetry',settings:'Preferences & integrations'} as any)[this.module] || 'AI DLC'; }
   get subtitle(): string { return ({overview:'One workspace, every stage of delivery.',architecture:'Turn source requirements into reviewable design artifacts.',qa:'Investigate first. Fix only when authorized.',knowledge:'Search trusted source evidence across your authorized knowledge.',workflows:'Every decision, approval and execution in one place.',usage:'Actual metered usage, never invented numbers.',settings:'Configure your local engineering environment.'} as any)[this.module] || ''; }
 
   private url(path: string): string { return `${this.apiUrl.replace(/\/$/,'')}${path}`; }

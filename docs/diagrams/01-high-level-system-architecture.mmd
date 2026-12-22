@@ -1,0 +1,81 @@
+flowchart TB
+    User[Engineer / Reviewer]
+
+    subgraph Browser["Browser - Angular 20"]
+        App[AppComponent<br/>module navigation and workflow state]
+        Hub[WorkspaceHubComponent<br/>Requirements, QA, Knowledge, Settings]
+        Workbench[FloatingWorkbenchComponent]
+        Monaco[Monaco and custom elements]
+        State[localStorage / sessionStorage]
+        Http[Angular HttpClient]
+        App --> Hub
+        App --> Workbench
+        App --> Monaco
+        App --> State
+        App --> Http
+        Hub --> Http
+    end
+
+    subgraph Proxy["Local edge"]
+        Nginx[Nginx<br/>static assets and /api /health proxy]
+    end
+
+    subgraph Backend["FastAPI Worker - app.main"]
+        Auth[Global bearer authorization dependency]
+        CoreAPI[Developer workflow API]
+        V2API[V1 architecture, QA, knowledge and settings API]
+        Router[FastAPI router dispatch]
+        Auth --> Router
+        Router --> CoreAPI
+        Router --> V2API
+    end
+
+    subgraph Workflow["Developer orchestration"]
+        LangGraph[LangGraph StateGraph]
+        Copilot[CopilotService]
+        Stacks[Stack profiles]
+        Context[Context collector]
+        Security[Scope and workspace digest checks]
+        LangGraph --> Copilot
+        LangGraph --> Stacks
+        LangGraph --> Context
+        LangGraph --> Security
+    end
+
+    subgraph Persistence["Local and optional persistence"]
+        RunDB[(RUN_DB_PATH<br/>SQLite or PostgreSQL)]
+        Checkpoints[(WORKFLOW_DB_PATH<br/>LangGraph SQLite)]
+        V2Files[(AI_DLC_V2_DATA<br/>JSON artifacts)]
+        Vault[(OS keyring or encrypted local secret vault)]
+        Workspaces[(Workspace and Git repositories)]
+    end
+
+    subgraph External["External integrations"]
+        Jira[Jira Cloud / Server]
+        GitHub[GitHub REST API]
+        Sonar[SonarQube REST API]
+        Figma[Figma REST API]
+        Confluence[Confluence REST API]
+        Dynatrace[Dynatrace REST API]
+        CopilotCLI[Copilot SDK / CLI]
+        Embeddings[OpenAI-compatible embeddings]
+    end
+
+    User -->|Browser interaction| App
+    Http -->|Synchronous HTTP/JSON| Nginx
+    Nginx -->|Proxy| Router
+    CoreAPI --> LangGraph
+    V2API --> V2Files
+    CoreAPI --> RunDB
+    CoreAPI --> Workspaces
+    LangGraph --> Checkpoints
+    LangGraph --> RunDB
+
+    CoreAPI --> Jira
+    CoreAPI --> GitHub
+    CoreAPI --> Sonar
+    CoreAPI --> Figma
+    V2API --> Confluence
+    V2API --> Dynatrace
+    V2API --> Embeddings
+    Copilot --> CopilotCLI

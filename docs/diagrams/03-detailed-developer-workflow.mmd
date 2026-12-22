@@ -1,0 +1,54 @@
+flowchart TD
+    Start([POST /api/workflows]) --> Validate[Validate API bearer and Jira/repository/branch/stack]
+    Validate --> Story[Fetch Jira story]
+    Story --> Repo[Resolve repository policy and Sonar mode]
+    Repo --> Workspace[Prepare/validate local Git branch workspace]
+    Workspace --> Persist[Persist run, state, and initial event]
+    Persist --> Load[LangGraph load_story]
+
+    Load --> Context[Collect Jira, GitHub and optional RAG/Figma evidence]
+    Context --> Unchanged{Context package unchanged?}
+    Unchanged -->|Yes| PlanApproval
+    Unchanged -->|No| Architect[Stack-specific Copilot architect]
+    Architect --> PlanApproval{Architecture approval interrupt}
+
+    PlanApproval -->|Refresh context| Load
+    PlanApproval -->|Revise| Architect
+    PlanApproval -->|Reject| Rejected([Phase rejected])
+    PlanApproval -->|Approve| Plan[Create implementation plan]
+    Plan --> Develop[Stack-specific Copilot developer agent]
+    Develop --> ReviewGate{review_before_validation?}
+    ReviewGate -->|Yes| ImplReview[implementation_review interrupt]
+    ImplReview -->|Revise| Develop
+    ImplReview -->|Reject| Rejected
+    ImplReview -->|Approve| Tests
+    ReviewGate -->|No| Tests[Run configured build/test commands]
+
+    Tests --> TestsPassed{Tests passed?}
+    TestsPassed -->|No| RemediationLimit{Remediation attempts available?}
+    RemediationLimit -->|Yes| Remediate[Copilot remediation agent]
+    RemediationLimit -->|No| Failed([Phase failed])
+    Remediate --> Tests
+
+    TestsPassed -->|Yes| CodeReview[code_approval interrupt + workspace diff digest]
+    CodeReview -->|Revise| Develop
+    CodeReview -->|Revalidate| Tests
+    CodeReview -->|Reject| Rejected
+    CodeReview -->|Approve| Publish[Push only approved feature branch]
+
+    Publish --> Quality[Existing GitHub CI and SonarQube exact-commit checks]
+    Quality --> QualityPassed{Quality passed?}
+    QualityPassed -->|Yes| Summary[Generate factual changed-file/commit summary]
+    QualityPassed -->|No| QualityReview{review_before_validation or finding policy?}
+
+    QualityReview -->|Fix| Remediate
+    QualityReview -->|Ignore findings| QualityLoop[Remain at quality review]
+    QualityReview -->|Recheck| Quality
+    QualityReview -->|Close| Failed
+    QualityReview -->|Remediation limit| Failed
+
+    Summary --> Final[completion_decision interrupt]
+    Final -->|Skip PR| CompleteNoPR([Completed without PR])
+    Final -->|Create PR| VerifySha[Verify remote feature-branch SHA]
+    VerifySha --> CreatePR[Create PR to selected existing target branch]
+    CreatePR --> CompletePR([Completed with PR])

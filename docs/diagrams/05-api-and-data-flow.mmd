@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph FrontendRequests["Synchronous Angular requests"]
+        Poll[Every 2.5 s: run snapshot + incremental events]
+        Connect[Health, profile, Jira, repositories, stacks]
+        Actions[Start, cancel, chat, steer, approve, edit, diff]
+        V1[Architecture, QA, knowledge, settings, workflow plans]
+    end
+
+    subgraph FastAPI["FastAPI routes"]
+        Core[Core routes /health /api/...]
+        V1Router[V1 router /api/v1/...]
+    end
+
+    subgraph CoreStores["Developer data"]
+        RunRows[(runs)]
+        Sections[(run state sections)]
+        Events[(event timeline)]
+        Chat[(chat history)]
+        Usage[(Copilot usage)]
+        Profile[(engineer profile)]
+        Checkpoints[(LangGraph checkpoints)]
+        Workspace[(Git workspace)]
+    end
+
+    subgraph V1Stores["V2 file-backed data"]
+        Drafts[(architecture/*.json)]
+        QA[(qa/*.json)]
+        Knowledge[(knowledge/index.json)]
+        Jobs[(index_jobs/*.json)]
+        Plans[(plans/*.json)]
+        Multi[(multi/*.json)]
+        Preferences[(preferences/*.json)]
+    end
+
+    Poll --> Core
+    Connect --> Core
+    Actions --> Core
+    V1 --> V1Router
+
+    Core --> RunRows
+    Core --> Sections
+    Core --> Events
+    Core --> Chat
+    Core --> Usage
+    Core --> Profile
+    Core --> Checkpoints
+    Core --> Workspace
+
+    V1Router --> Drafts
+    V1Router --> QA
+    V1Router --> Knowledge
+    V1Router --> Jobs
+    V1Router --> Plans
+    V1Router --> Multi
+    V1Router --> Preferences
+
+    Core -. asynchronous task .-> GraphTask[LangGraph workflow task]
+    GraphTask --> Core
+    V1Router -. async task .-> IndexTask[Confluence/GitHub indexing job]
+    IndexTask --> Knowledge

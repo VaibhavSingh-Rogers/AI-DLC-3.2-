@@ -1,0 +1,50 @@
+flowchart LR
+    subgraph Angular["Angular frontend"]
+        Root[AppComponent]
+        Routes[App routes<br/>empty route table]
+        Hub[WorkspaceHubComponent]
+        Integration[IntegrationManagerComponent]
+        Floating[FloatingWorkbenchComponent]
+        Pipe[MarkdownPipe]
+        Http[HttpClient]
+        MFE[Custom elements<br/>context-inspector, code-editor, run-metrics]
+
+        Root --> Routes
+        Root --> Hub
+        Root --> Floating
+        Root --> Pipe
+        Root --> Http
+        Root --> MFE
+        Hub --> Integration
+        Hub --> Http
+    end
+
+    subgraph Backend["FastAPI backend"]
+        Authorize[authorize dependency]
+        Legacy[Developer route handlers]
+        V1[V2 APIRouter /api/v1]
+        Store[RunStore]
+        Graph[LangGraph graph]
+        CopilotSvc[CopilotService]
+        StackSvc[Stack registry]
+        ContextSvc[Context collector]
+        Config[Integration and settings config]
+        Engine[V2 file engine]
+
+        Authorize --> Legacy
+        Authorize --> V1
+        Legacy --> Store
+        Legacy --> Graph
+        Legacy --> CopilotSvc
+        Legacy --> StackSvc
+        Legacy --> ContextSvc
+        Graph --> CopilotSvc
+        V1 --> Engine
+        V1 --> Config
+    end
+
+    Http -->|Bearer HTTP| Authorize
+    Store -->|SQLAlchemy async offload| Rel[(Run and profile database)]
+    Store --> CP[(LangGraph SQLite checkpoints)]
+    Engine --> JSON[(V2 JSON artifacts)]
+    Config --> Secrets[(Secret/config vault)]

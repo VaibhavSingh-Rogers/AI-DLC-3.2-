@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    participant N as Nginx
+    participant B as Angular Browser
+    participant F as FastAPI lifespan
+    participant C as RunStore
+    participant CP as AsyncSqliteSaver
+    participant G as LangGraph
+    participant J as Jira
+    participant GH as GitHub
+    participant A as Copilot
+
+    Note over B,N: Startup
+    B->>N: GET /
+    N-->>B: index.html and static Angular assets
+    B->>B: main.ts imports custom elements and bootstraps AppComponent
+    B->>B: Read API URL/token/theme/profile from storage
+
+    Note over F,CP: Backend startup
+    F->>F: Load .env and integration overrides
+    F->>C: Initialize RunStore and migrations
+    F->>CP: Open WORKFLOW_DB_PATH and setup
+    CP-->>G: Supply persistent checkpointer
+    F->>G: Build StateGraph with Jira, GitHub, Sonar and Copilot services
+
+    Note over B,F: Connection
+    B->>N: GET /health with optional bearer header
+    N->>F: Proxy health request
+    F-->>B: status and mock_mode
+    B->>N: GET /api/jira/my-issues
+    N->>F: Bearer authorization
+    F->>J: Assigned issues REST call (live mode)
+    J-->>F: Ticket list
+    F-->>B: Normalized tickets
+
+    B->>N: GET /api/repositories and /api/stacks
+    N->>F: Parallel HttpClient calls
+    F->>GH: Repository discovery (live mode)
+    GH-->>F: Repository metadata and permissions
+    F-->>B: Repositories and stack profiles
+
+    Note over B,A: Developer run
+    B->>N: POST /api/workflows
+    N->>F: Validate bearer and WorkflowRequest
+    F->>J: Get selected story
+    F->>GH: Resolve repository, branch and workspace
+    F->>C: Persist initial run and event
+    F->>G: Launch asyncio workflow task
+    F-->>B: HTTP 202 run state
+
+    loop Every 2.5 seconds while active
+        B->>N: GET run and incremental events
+        N->>F: Synchronous polling
+        F->>C: Read phase, state and events
+        C-->>F: Run snapshot
+        F-->>B: State and new events
+    end
+
+    G->>C: Update state and checkpoint
+    G->>A: Request architect, developer or remediation agent
+    A-->>G: Agent summary and usage
+    G-->>F: Interrupt at human approval
+    F->>C: phase=awaiting_approval
+    B->>N: POST /api/workflows/{run_id}/approval
+    N->>F: Validate approval type and state
+    F->>C: Atomically claim approval
+    F->>G: Resume graph with Approval
+    G-->>C: Continue or reject/revise

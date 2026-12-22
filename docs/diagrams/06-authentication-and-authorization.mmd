@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    participant U as Engineer
+    participant B as Angular
+    participant F as FastAPI authorize()
+    participant C as API handler
+    participant GH as GitHub
+    participant J as Jira
+    participant S as SonarQube
+    participant COP as Copilot
+
+    U->>B: Enter API URL and API token
+    B->>B: Store token in sessionStorage
+    B->>F: GET /health with Authorization Bearer token
+    alt Mock mode
+        F-->>B: Allowed without configured API token
+    else Real mode and API token missing
+        F-->>B: HTTP 503 configure API_TOKEN
+    else Real mode and wrong token
+        F-->>B: HTTP 401 valid bearer required
+    else Real mode and valid token
+        F-->>B: Health success
+    end
+
+    B->>F: API calls include Bearer header
+    F->>F: HMAC compare_digest with API_TOKEN
+    alt Authorized
+        F->>C: Dispatch route
+    else Unauthorized
+        F-->>B: HTTP 401
+    end
+
+    C->>GH: Access token/PAT or GitHub App installation token
+    GH-->>C: Permission evidence
+    C->>J: Basic or bearer Jira authentication
+    J-->>C: Ticket visibility
+    C->>S: HTTP Basic Sonar token
+    S-->>C: Project/quality gate evidence
+    C->>COP: Copilot CLI login or configured GitHub token
+    COP-->>C: Agent response
+
+    Note over C,GH: Route-level authorization
+    C->>C: Validate repository organization and approved registry
+    C->>C: Validate feature-branch prefix and branch existence
+    C->>C: Validate approval type, digest and manual-edit state
+    C->>C: Require separate human decision for publish/PR/remediation

@@ -31,7 +31,7 @@ class StackProfile:
             if not package.is_file():
                 raise ValueError("A package.json is required for this stack")
             scripts = json.loads(package.read_text(encoding="utf-8")).get("scripts") or {}
-            commands = [["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund", "--engine-strict"] if (root / "package-lock.json").is_file() else ["npm", "install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund", "--engine-strict"]]
+            commands = [["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund", "--engine-strict", "--legacy-peer-deps"] if (root / "package-lock.json").is_file() else ["npm", "install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund", "--engine-strict", "--legacy-peer-deps"]]
             if "test:ci" in scripts:
                 commands.append(["npm", "run", "test:ci"])
             elif "test" in scripts and "no test specified" not in scripts["test"].lower():

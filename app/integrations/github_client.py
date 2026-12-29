@@ -386,13 +386,15 @@ class GitHubClient:
                         "GIT_CONFIG_VALUE_0": f"Authorization: Basic {encoded}"})
         result = await run_command(["git", *command], workspace, env=env)
         if not result["passed"]:
-            raise GitHubError("Git operation failed; check credentials, repository state and Git installation")
+            detail = re.sub(r"(?i)(authorization:\s*\w+\s+)\S+", r"\1***", result["output"].strip())
+            detail = re.sub(r"(https?://)[^/\s@]+@", r"\1***@", detail)[-800:]
+            raise GitHubError(f"Git {command[0]} failed (exit {result['exit_code']}): {detail or 'no output'}")
         return result["output"].strip()
 
     async def _clone_for_run(self, repo, workspace_root, target, branch):
         remote=f"https://github.com/{repo}.git"
         if not self.cache_enabled:
-            await self._git(["clone","--branch",branch,"--single-branch",remote,str(target)],target.parent,authenticated=True)
+            await self._git(["clone","--branch",branch,"--single-branch","--config","core.longpaths=true",remote,str(target)],target.parent,authenticated=True)
             return
         import hashlib
         cache_root=Path(workspace_root).resolve()/'.repository-cache'
@@ -403,7 +405,8 @@ class GitHubClient:
                 await self._git(['init','--bare',str(cache)],cache_root)
             # Fetch explicitly with current credentials even on cache hit. No stale/offline checkout on denial.
             await self._git(['fetch','--no-tags',remote,f'+refs/heads/{branch}:refs/heads/{branch}'],cache,authenticated=True)
-            await self._git(['clone','--branch',branch,'--single-branch',str(cache),str(target)],target.parent)
+            # Windows MAX_PATH: deep repos fail checkout under workspaces/<run-id>/ without long paths.
+            await self._git(['clone','--branch',branch,'--single-branch','--config','core.longpaths=true',str(cache),str(target)],target.parent)
             await self._git(['remote','set-url','origin',remote],target)
 
     async def prepare_workspace(self, repo, workspace_root, run_id, requested_branch, base):

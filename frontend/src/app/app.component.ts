@@ -38,7 +38,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   readonly sideNavigation: {id:WorkspaceModule;label:string;icon:string;group:string}[] = [
     {id:'overview',label:'Overview',icon:'◫',group:'workspace'},
-    {id:'architecture',label:'Architecture',icon:'◇',group:'workspace'},
+    {id:'architecture',label:'Requirements',icon:'◇',group:'workspace'},
     {id:'developer',label:'Developer',icon:'⌘',group:'workspace'},
     {id:'qa',label:'QA Intelligence',icon:'◎',group:'workspace'},
     {id:'knowledge',label:'Ask Rogers',icon:'✳',group:'workspace'},

@@ -30,6 +30,13 @@ def test_combined_import_and_prompt():
     assert 'offline' in prompt
 
 
+def test_figma_css_declarations_without_selector():
+    css='/* Search tool */\nwidth: 320px;\nbackground: #FFFFFF;\nborder-radius: 8px;'
+    snapshot=import_snapshot([file('Search-tool.css',css),file('Search-tool.png',png())])
+    assert snapshot['frames'][0]['design']['css_reference']==css
+    assert 'width: 320px' in prompt_context({'figma_context':snapshot})
+
+
 def test_svg_no_active_content():
     snap=import_snapshot([file('a.svg','<svg><script>badscript()</script><image href="https://example.invalid/private"/><rect onclick="badclick()" width="10"/></svg>')])
     data=json.dumps(snap['frames'])
@@ -45,6 +52,7 @@ def test_json_selected_frame():
 
 @pytest.mark.parametrize('files',[
     [file('a.png',png())], [file('a.css','')], [file('a.svg','<svg>')],
+    [file('a.css','not css')], [file('a.css','color: ;')],
     [file('a.svg','<!DOCTYPE svg [<!ENTITY x "bad">]><svg>&x;</svg>')],
     [file('a.json','{"document":{"type":"DOCUMENT"}}')],
     [file('a.json','{"nodes":{"a":{},"b":{}}}')],

@@ -9,6 +9,26 @@ from app.v2 import integration_config as cfg
 
 router = APIRouter(prefix='/integrations', tags=['Integration configuration'])
 
+
+def _copilot_permission_details(exc: PermissionError) -> str:
+    modules = set()
+    current = exc.__traceback__
+    while current is not None:
+        modules.add(current.tb_frame.f_globals.get('__name__', ''))
+        current = current.tb_next
+    if any(name == 'subprocess' or name.startswith('asyncio.windows') for name in modules):
+        stage = 'starting local process'
+    elif 'copilot._cli_download' in modules:
+        stage = 'preparing runtime cache'
+    else:
+        stage = 'unknown'
+    errno = exc.errno if isinstance(exc.errno, int) else None
+    winerror = getattr(exc, 'winerror', None)
+    if not isinstance(winerror, int):
+        winerror = None
+    return f'operation={stage}, errno={errno}, winerror={winerror}'
+
+
 class ConfigUpdate(BaseModel):
     values: dict[str,str] = Field(default_factory=dict)
     secrets: dict[str,str] = Field(default_factory=dict)
@@ -82,6 +102,9 @@ async def test_connection(name: str):
             return {'name':name,'status':'CONNECTED','verified':True,'vector_dimensions':len(vector)}
     except Exception as exc:
         # Sanitized: NEVER echo request URLs, credentials or untrusted exception text.
+        if name == 'copilot' and isinstance(exc, PermissionError):
+            return {'name':name, 'status':'ERROR', 'verified':False,
+                    'message':f'PermissionError: Copilot connection failed ({_copilot_permission_details(exc)}).'}
         return {'name':name,'status':'ERROR','verified':False,
                 'message':f'{type(exc).__name__}: connection/authentication failed. Check backend diagnostics and permissions.'}
 

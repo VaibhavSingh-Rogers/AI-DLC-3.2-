@@ -64,6 +64,24 @@ For a corporate pilot, verify the real GitHub and Jira permissions, exact Sonar 
 
 `docker compose up --build` launches the demo at [http://localhost:4200](http://localhost:4200). For local PostgreSQL, start `docker compose --profile postgres up -d postgres` and point a configured backend at that database. The repository targets a single trusted operator and worker. Use only approved environments for corporate execution. Multi-tenant hosting, cross-machine worker orchestration and Azure deployment are outside this release.
 
+## Windows application package
+
+The Windows package runs the existing application on the local machine and opens it in the default browser. It includes the Python runtime, backend, Angular frontend, stack profiles and agent definitions. The application executable must be distributed with its entire `dist\AI-DLC` folder; it is not a standalone single-file executable.
+
+To build on Windows, use the project's supported Python 3.12 and Node versions, install the backend dependencies from `requirements-postgres.txt`, install PyInstaller in the same Python environment, and run `npm ci` in `frontend`. Then run:
+
+```powershell
+.\scripts\build-windows.ps1
+```
+
+The resulting application is `dist\AI-DLC\AI-DLC.exe`. To also build `dist\installer\AI-DLC-Setup.exe`, install Inno Setup 6 and supply its compiler path with `-InnoSetup "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"` if `ISCC.exe` is not on `PATH`. The installer is per-user and does not remove user data when uninstalled. Close the application before upgrading.
+
+On first launch, the application creates `%LOCALAPPDATA%\AI-DLC\.env` and prints a unique login token in its console. Enter the token on the connection screen and keep it private. Later, the token can be found as `API_TOKEN` in that file. Keep the console window open while working; press Ctrl+C to stop the server. Configuration, SQLite databases and workspaces are stored under `%LOCALAPPDATA%\AI-DLC` by default; back up this folder before upgrades. The server binds to a dynamically selected loopback port and permits one local instance per user.
+
+The packaged Copilot SDK uses `%LOCALAPPDATA%\AI-DLC\copilot-runtime` as its default runtime cache, separate from other applications. Its first use may download the runtime and requires approved network access. An explicitly configured `COPILOT_CLI_EXTRACT_DIR` is respected. If the Copilot connection test encounters a local permission error, it reports an operation category and numeric OS error codes without exposing credentials or file paths.
+
+End users do not need Python or Node.js to run the bundled application itself. Real workflows still require Git, the tools needed by the selected target repository, approved network access and the relevant service credentials; Copilot also requires its configured authentication and runtime. The app starts in demo mode unless configured otherwise. Sign and validate the installer according to your organization's software distribution policies before wider deployment.
+
 ## 3.2 verification
 
 - Angular production and static micro-frontend builds succeeded. The initial bundle exceeds Angular's existing 500 kB warning threshold.

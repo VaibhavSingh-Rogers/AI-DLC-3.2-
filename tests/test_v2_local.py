@@ -111,3 +111,20 @@ def test_jira_publishing_requires_approval_and_prevents_duplicate(tmp_path, monk
             await publish_approved_jira_stories(draft['id'],confirm)
         assert err.value.status_code==409
     asyncio.run(exercise())
+
+
+def test_copilot_permission_error_reports_only_safe_diagnostics(monkeypatch):
+    from app import main
+    from app.v2.settings_routes import test_connection
+
+    async def fail():
+        error = PermissionError(13, 'private credential and path')
+        error.winerror = 5
+        raise error
+
+    monkeypatch.setattr(main.settings, 'mock_mode', False)
+    monkeypatch.setattr(main.copilot, 'list_models', fail)
+    result = asyncio.run(test_connection('copilot'))
+    assert result['status'] == 'ERROR' and result['verified'] is False
+    assert 'errno=13' in result['message'] and 'winerror=5' in result['message']
+    assert 'private credential and path' not in result['message']

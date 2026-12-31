@@ -26,6 +26,9 @@ frontend/.angular/
 *.sqlite3
 *.sqlite3-*
 coverage/
+build/
+dist/ai-dlc
+dist/windows-release
 .history/
 AI-DLC-Technical-Handbook.*
 AI-DLC-*.zip
